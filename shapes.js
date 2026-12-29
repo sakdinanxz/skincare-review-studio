@@ -1,6 +1,6 @@
 /* ============================================================================
- * Skincare Desk Review Studio — Vector Line-Art Library (46 Bespoke Shapes)
- * Pure Canvas 2D vector paths (zero external assets, 100% crisp at 1080x1350)
+ * Skincare Desk Review Studio — Vector Line-Art & Cute Doodle Sticker Library
+ * 58 Bespoke Shapes (100% Canvas 2D vectors, crisp at 1080x1350)
  * ============================================================================ */
 
 (function (global) {
@@ -8,13 +8,14 @@
 
   const SHAPE_CATEGORIES = [
     { id: 'all', label: 'ทั้งหมด' },
+    { id: 'doodles', label: 'สติกเกอร์ป๊อป' },
     { id: 'arrows', label: 'ลูกศรชี้จุด' },
     { id: 'frames', label: 'กรอบ & วงเน้น' },
     { id: 'lines', label: 'เส้นคั่น' },
     { id: 'skincare', label: 'สกินแคร์ & รีวิว' }
   ];
 
-  // Helper: draw 4-point sparkle star centered at (cx, cy) with radius r
+  // Helper: 4-point sparkle
   function pathSparkle(ctx, cx, cy, r) {
     const inner = r * 0.22;
     ctx.beginPath();
@@ -26,7 +27,7 @@
     ctx.closePath();
   }
 
-  // Helper: draw 5-point star centered at (cx, cy)
+  // Helper: 5-point star
   function pathFiveStar(ctx, cx, cy, outerR, innerR) {
     ctx.beginPath();
     for (let i = 0; i < 10; i++) {
@@ -40,7 +41,7 @@
     ctx.closePath();
   }
 
-  // Helper: draw open arrowhead at (tipX, tipY) pointing along angle (radians)
+  // Helper: open arrowhead
   function drawArrowHead(ctx, tipX, tipY, angle, size) {
     const spread = 0.52;
     ctx.beginPath();
@@ -66,14 +67,341 @@
     ctx.closePath();
   }
 
-  /**
-   * Each shape defines:
-   * - id, name, category
-   * - defaultW, defaultH (initial size on 1080x1350 canvas)
-   * - supportsParam: optional { label, min, max, defaultValue, suffix }
-   * - draw(ctx, w, h, opts): draws inside [-w/2, -h/2, w, h] centered at (0,0)
-   */
   const SHAPES = [
+    // ==================== POP REVIEW DOODLES & STICKERS (FROM REF) ====================
+    {
+      id: 'doodle-coil',
+      name: 'เส้นม้วนเกลียวป๊อป',
+      category: 'doodles',
+      defaultW: 190,
+      defaultH: 135,
+      defaultColor: '#FF4CA8',
+      draw(ctx, w, h) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.44, h * 0.22);
+        ctx.bezierCurveTo(-w * 0.48, -h * 0.26, -w * 0.08, -h * 0.26, -w * 0.14, h * 0.26);
+        ctx.bezierCurveTo(-w * 0.18, h * 0.48, -w * 0.34, h * 0.34, -w * 0.24, -h * 0.04);
+        ctx.bezierCurveTo(-w * 0.12, -h * 0.42, w * 0.22, -h * 0.34, w * 0.12, h * 0.12);
+        ctx.bezierCurveTo(w * 0.06, h * 0.36, -w * 0.04, h * 0.18, w * 0.08, -h * 0.14);
+        ctx.bezierCurveTo(w * 0.18, -h * 0.42, w * 0.36, -h * 0.42, w * 0.45, -h * 0.34);
+        ctx.stroke();
+      }
+    },
+    {
+      id: 'doodle-spiral',
+      name: 'ก้นหอยขดน่ารัก',
+      category: 'doodles',
+      defaultW: 115,
+      defaultH: 115,
+      defaultColor: '#1E56A0',
+      draw(ctx, w, h) {
+        const maxR = Math.min(w, h) * 0.44;
+        const turns = 3.4;
+        const steps = 110;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const a = t * turns * Math.PI * 2;
+          const r = t * maxR;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    },
+    {
+      id: 'doodle-burst-rays',
+      name: 'แฉก 3 ขีดเน้นขวด',
+      category: 'doodles',
+      defaultW: 135,
+      defaultH: 115,
+      defaultColor: '#F5B82E',
+      draw(ctx, w, h) {
+        // 3 playful hand-drawn petal/ray strokes radiating from left-bottom
+        const drawLoopRay = (x1, y1, cx1, cy1, x2, y2, cx2, cy2) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.quadraticCurveTo(cx1, cy1, x2, y2);
+          ctx.quadraticCurveTo(cx2, cy2, x1, y1);
+          ctx.stroke();
+        };
+        drawLoopRay(-w * 0.34, -h * 0.04, -w * 0.16, -h * 0.44, -w * 0.04, -h * 0.42, -w * 0.1, -h * 0.14);
+        drawLoopRay(-w * 0.22, h * 0.12, w * 0.16, -h * 0.22, w * 0.28, -h * 0.1, w * 0.08, h * 0.14);
+        drawLoopRay(-w * 0.18, h * 0.32, w * 0.26, h * 0.22, w * 0.4, h * 0.34, w * 0.12, h * 0.44);
+      }
+    },
+    {
+      id: 'doodle-crayon-star',
+      name: 'ดาวสีเทียนป๊อป',
+      category: 'doodles',
+      defaultW: 135,
+      defaultH: 135,
+      defaultColor: '#F6BE2C',
+      draw(ctx, w, h) {
+        const r = Math.min(w, h) * 0.34;
+        ctx.save();
+        pathFiveStar(ctx, 0, 0, r, r * 0.48);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fill();
+        ctx.stroke();
+        // Little pop dashes around the star
+        const rays = 6;
+        for (let i = 0; i < rays; i++) {
+          const a = (i / rays) * Math.PI * 2 + 0.3;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15);
+          ctx.lineTo(Math.cos(a) * r * 1.38, Math.sin(a) * r * 1.38);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    },
+    {
+      id: 'doodle-cute-cluster',
+      name: 'ชุดดูเดิลหัวใจ+วิ้ง',
+      category: 'doodles',
+      defaultW: 170,
+      defaultH: 115,
+      defaultColor: '#5DA6D8',
+      draw(ctx, w, h) {
+        // Little plus left
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.38, -h * 0.06); ctx.lineTo(-w * 0.26, -h * 0.06);
+        ctx.moveTo(-w * 0.32, -h * 0.16); ctx.lineTo(-w * 0.32, h * 0.04);
+        ctx.stroke();
+        // Little heart top-center
+        ctx.save();
+        ctx.translate(0, -h * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.2);
+        ctx.bezierCurveTo(-w * 0.16, 0, -w * 0.14, -h * 0.22, 0, -h * 0.08);
+        ctx.bezierCurveTo(w * 0.14, -h * 0.22, w * 0.16, 0, 0, h * 0.2);
+        ctx.stroke();
+        ctx.restore();
+        // Little swirl bottom-left
+        ctx.beginPath();
+        ctx.arc(-w * 0.08, h * 0.24, Math.min(w, h) * 0.14, 0, Math.PI * 1.8);
+        ctx.stroke();
+        // Cute tilted heart right
+        ctx.save();
+        ctx.translate(w * 0.3, h * 0.12);
+        ctx.rotate(0.22);
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.18);
+        ctx.bezierCurveTo(-w * 0.14, 0, -w * 0.12, -h * 0.2, 0, -h * 0.06);
+        ctx.bezierCurveTo(w * 0.12, -h * 0.2, w * 0.14, 0, 0, h * 0.18);
+        ctx.stroke();
+        ctx.restore();
+      }
+    },
+    {
+      id: 'doodle-bow',
+      name: 'โบว์ริบบิ้นน่ารัก',
+      category: 'doodles',
+      defaultW: 140,
+      defaultH: 105,
+      defaultColor: '#6AAAD6',
+      draw(ctx, w, h) {
+        ctx.save();
+        ctx.fillStyle = ctx.strokeStyle;
+        // Left bow loop
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-w * 0.36, -h * 0.45, -w * 0.5, h * 0.22, -w * 0.04, h * 0.08);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Right bow loop
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(w * 0.36, -h * 0.45, w * 0.5, h * 0.22, w * 0.04, h * 0.08);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Ribbon tails
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.04, h * 0.06);
+        ctx.quadraticCurveTo(-w * 0.24, h * 0.28, -w * 0.32, h * 0.44);
+        ctx.lineTo(-w * 0.12, h * 0.36);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.04, h * 0.06);
+        ctx.quadraticCurveTo(w * 0.24, h * 0.28, w * 0.32, h * 0.44);
+        ctx.lineTo(w * 0.12, h * 0.36);
+        ctx.closePath();
+        ctx.fill();
+        // Center knot highlight
+        ctx.fillStyle = '#FFFFFF';
+        ctx.globalAlpha = 0.42;
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.min(w, h) * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    },
+    {
+      id: 'doodle-eyes',
+      name: 'ตาแอบมองน่ารัก',
+      category: 'doodles',
+      defaultW: 140,
+      defaultH: 96,
+      defaultColor: '#2B221E',
+      draw(ctx, w, h) {
+        const drawEye = (cx, cy) => {
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, w * 0.2, h * 0.38, -0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Pupil looking left-down
+          ctx.fillStyle = ctx.strokeStyle;
+          ctx.beginPath();
+          ctx.ellipse(cx - w * 0.06, cy + h * 0.04, w * 0.1, h * 0.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Catchlight
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(cx - w * 0.09, cy - h * 0.04, Math.max(2, w * 0.03), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawEye(-w * 0.23, -h * 0.02);
+        drawEye(w * 0.22, h * 0.04);
+      }
+    },
+    {
+      id: 'doodle-pointer-hand',
+      name: 'มือกดติดตาม Follow',
+      category: 'doodles',
+      defaultW: 105,
+      defaultH: 120,
+      defaultColor: '#181818',
+      draw(ctx, w, h) {
+        ctx.save();
+        ctx.fillStyle = '#FFFFFF';
+        // Cute cartoon click hand
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.12, -h * 0.42);
+        ctx.lineTo(w * 0.04, -h * 0.42);
+        ctx.lineTo(w * 0.04, -h * 0.04);
+        ctx.lineTo(w * 0.16, -h * 0.08);
+        ctx.lineTo(w * 0.16, h * 0.02);
+        ctx.lineTo(w * 0.28, -h * 0.02);
+        ctx.lineTo(w * 0.28, h * 0.08);
+        ctx.lineTo(w * 0.36, h * 0.06);
+        ctx.lineTo(w * 0.36, h * 0.34);
+        ctx.quadraticCurveTo(w * 0.36, h * 0.44, w * 0.18, h * 0.44);
+        ctx.lineTo(-w * 0.14, h * 0.44);
+        ctx.quadraticCurveTo(-w * 0.26, h * 0.44, -w * 0.34, h * 0.22);
+        ctx.lineTo(-w * 0.38, h * 0.06);
+        ctx.quadraticCurveTo(-w * 0.38, -h * 0.04, -w * 0.24, 0);
+        ctx.lineTo(-w * 0.12, h * 0.12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Click rays at fingertip
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.26, -h * 0.36); ctx.lineTo(-w * 0.38, -h * 0.46);
+        ctx.moveTo(-w * 0.04, -h * 0.46); ctx.lineTo(-w * 0.04, -h * 0.54);
+        ctx.moveTo(w * 0.18, -h * 0.36); ctx.lineTo(w * 0.3, -h * 0.46);
+        ctx.stroke();
+        ctx.restore();
+      }
+    },
+    {
+      id: 'doodle-sparkle-fill',
+      name: 'ดาววิ้งทึบป๊อป',
+      category: 'doodles',
+      defaultW: 120,
+      defaultH: 120,
+      defaultColor: '#FFD046',
+      draw(ctx, w, h) {
+        const s = Math.min(w, h);
+        ctx.save();
+        ctx.fillStyle = ctx.strokeStyle;
+        pathSparkle(ctx, -s * 0.08, 0, s * 0.34);
+        ctx.fill();
+        pathSparkle(ctx, s * 0.28, -s * 0.26, s * 0.17);
+        ctx.fill();
+        pathSparkle(ctx, s * 0.24, s * 0.26, s * 0.15);
+        ctx.fill();
+        ctx.restore();
+      }
+    },
+    {
+      id: 'doodle-heart-fill',
+      name: 'หัวใจป๊อปมีเงา',
+      category: 'doodles',
+      defaultW: 110,
+      defaultH: 100,
+      defaultColor: '#FF6EA8',
+      draw(ctx, w, h) {
+        ctx.save();
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.38);
+        ctx.bezierCurveTo(-w * 0.52, h * 0.04, -w * 0.48, -h * 0.42, -w * 0.18, -h * 0.38);
+        ctx.bezierCurveTo(-w * 0.04, -h * 0.36, 0, -h * 0.22, 0, -h * 0.16);
+        ctx.bezierCurveTo(0, -h * 0.22, w * 0.06, -h * 0.38, w * 0.2, -h * 0.38);
+        ctx.bezierCurveTo(w * 0.5, -h * 0.38, w * 0.5, h * 0.04, 0, h * 0.38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Cute white shine dot
+        ctx.fillStyle = '#FFFFFF';
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.ellipse(-w * 0.2, -h * 0.15, w * 0.07, h * 0.11, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    },
+    {
+      id: 'doodle-badge-star',
+      name: 'ตราประทับแนะนำ',
+      category: 'doodles',
+      defaultW: 170,
+      defaultH: 170,
+      defaultColor: '#5DA6D8',
+      draw(ctx, w, h, opts) {
+        const spikes = 16;
+        const outerR = Math.min(w, h) * 0.45;
+        const innerR = outerR * 0.84;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (i / (spikes * 2)) * Math.PI * 2;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        if (opts && opts.hasFill) ctx.fill();
+        ctx.stroke();
+      }
+    },
+    {
+      id: 'doodle-swirl-tail',
+      name: 'ขดหางหยิกจิ๋ว',
+      category: 'doodles',
+      defaultW: 90,
+      defaultH: 110,
+      defaultColor: '#F5C443',
+      draw(ctx, w, h) {
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.2, -h * 0.42);
+        ctx.bezierCurveTo(w * 0.36, -h * 0.34, w * 0.36, h * 0.02, -w * 0.14, 0);
+        ctx.bezierCurveTo(-w * 0.34, 0, -w * 0.26, -h * 0.18, 0, -h * 0.14);
+        ctx.bezierCurveTo(w * 0.34, -h * 0.08, w * 0.34, h * 0.34, -w * 0.16, h * 0.42);
+        ctx.stroke();
+      }
+    },
+
     // ==================== ARROWS & POINTERS ====================
     {
       id: 'arrow-curve-right',
@@ -187,7 +515,6 @@
         const x1 = -w * 0.42, y1 = -h * 0.2;
         const cx = 0, cy = -h * 0.34;
         const x2 = w * 0.4, y2 = h * 0.26;
-        // Start anchor dot
         ctx.save();
         ctx.setLineDash([]);
         ctx.beginPath();
@@ -196,7 +523,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Dashed path
         ctx.save();
         const prevDash = ctx.getLineDash();
         if (!prevDash || prevDash.length === 0) {
@@ -230,7 +556,6 @@
         ctx.lineTo(mx, my);
         ctx.lineTo(x2, y2);
         ctx.stroke();
-        // Anchor circle + outer ring at tip
         ctx.save();
         ctx.setLineDash([]);
         const r = Math.max(4.5, Math.min(w, h) * 0.06);
@@ -295,7 +620,6 @@
       draw(ctx, w, h, opts) {
         const rx = w * 0.45, ry = h * 0.43;
         ctx.beginPath();
-        // Slightly organic hand-drawn oval with charming overlap tail
         ctx.moveTo(-rx * 0.2, -ry * 0.96);
         ctx.bezierCurveTo(rx * 0.72, -ry * 1.06, rx * 1.05, -ry * 0.42, rx * 0.98, ry * 0.08);
         ctx.bezierCurveTo(rx * 0.92, ry * 0.68, rx * 0.46, ry * 1.02, -rx * 0.08, ry * 0.98);
@@ -353,7 +677,6 @@
         pathRoundRect(ctx, ox, oy, ow, oh, 8);
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Inner photo window
         const pad = ow * 0.075;
         ctx.strokeRect(ox + pad, oy + pad, ow - pad * 2, oh * 0.72);
       }
@@ -420,13 +743,9 @@
         const x1 = -w * 0.46, y1 = -h * 0.46, x2 = w * 0.46, y2 = h * 0.46;
         const len = Math.min(w, h) * 0.16;
         ctx.beginPath();
-        // Top-left
         ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1);
-        // Top-right
         ctx.moveTo(x2 - len, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + len);
-        // Bottom-right
         ctx.moveTo(x2, y2 - len); ctx.lineTo(x2, y2); ctx.lineTo(x2 - len, y2);
-        // Bottom-left
         ctx.moveTo(x1 + len, y2); ctx.lineTo(x1, y2); ctx.lineTo(x1, y2 - len);
         ctx.stroke();
       }
@@ -455,7 +774,6 @@
         ctx.closePath();
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Delicate diagonal hatch lines inside tape
         ctx.save();
         ctx.globalAlpha *= 0.35;
         ctx.beginPath();
@@ -604,25 +922,21 @@
       defaultW: 440,
       defaultH: 70,
       draw(ctx, w, h) {
-        // Left & right hairline
         ctx.beginPath();
         ctx.moveTo(-w * 0.46, 0);
         ctx.lineTo(-w * 0.14, 0);
         ctx.moveTo(w * 0.14, 0);
         ctx.lineTo(w * 0.46, 0);
         ctx.stroke();
-        // Center stem & 2 symmetrical leaves
         ctx.beginPath();
         ctx.moveTo(-w * 0.1, h * 0.12);
         ctx.quadraticCurveTo(0, -h * 0.1, w * 0.1, h * 0.12);
         ctx.stroke();
-        // Left leaf
         ctx.beginPath();
         ctx.moveTo(-w * 0.01, 0);
         ctx.quadraticCurveTo(-w * 0.06, -h * 0.38, -w * 0.11, -h * 0.24);
         ctx.quadraticCurveTo(-w * 0.08, h * 0.06, -w * 0.01, 0);
         ctx.stroke();
-        // Right leaf
         ctx.beginPath();
         ctx.moveTo(w * 0.01, 0);
         ctx.quadraticCurveTo(w * 0.06, -h * 0.38, w * 0.11, -h * 0.24);
@@ -697,17 +1011,14 @@
       defaultW: 130,
       defaultH: 200,
       draw(ctx, w, h, opts) {
-        // Bulb
         ctx.beginPath();
         ctx.moveTo(-w * 0.1, -h * 0.26);
         ctx.lineTo(-w * 0.1, -h * 0.37);
         ctx.arc(0, -h * 0.37, w * 0.1, Math.PI, 0, false);
         ctx.lineTo(w * 0.1, -h * 0.26);
         ctx.stroke();
-        // Collar
         pathRoundRect(ctx, -w * 0.16, -h * 0.26, w * 0.32, h * 0.09, 4);
         ctx.stroke();
-        // Bottle shoulder & body
         ctx.beginPath();
         ctx.moveTo(-w * 0.13, -h * 0.17);
         ctx.quadraticCurveTo(-w * 0.32, -h * 0.12, -w * 0.32, -h * 0.02);
@@ -720,7 +1031,6 @@
         ctx.closePath();
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Minimal label lines on bottle
         ctx.strokeRect(-w * 0.21, h * 0.03, w * 0.42, h * 0.26);
         ctx.beginPath();
         ctx.moveTo(-w * 0.12, h * 0.13); ctx.lineTo(w * 0.12, h * 0.13);
@@ -743,7 +1053,6 @@
           ctx.closePath();
           if (opts && opts.hasFill) ctx.fill();
           ctx.stroke();
-          // Tiny highlight arc inside droplet
           ctx.beginPath();
           ctx.arc(cx, cy + s * 0.28, s * 0.38, Math.PI * 0.65, Math.PI * 1.05);
           ctx.stroke();
@@ -760,10 +1069,8 @@
       defaultW: 170,
       defaultH: 140,
       draw(ctx, w, h, opts) {
-        // Lid
         pathRoundRect(ctx, -w * 0.36, -h * 0.36, w * 0.72, h * 0.2, 8);
         ctx.stroke();
-        // Jar body
         ctx.beginPath();
         ctx.moveTo(-w * 0.38, -h * 0.16);
         ctx.lineTo(w * 0.38, -h * 0.16);
@@ -774,7 +1081,6 @@
         ctx.closePath();
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Inner curved stripe
         ctx.beginPath();
         ctx.moveTo(-w * 0.22, h * 0.06);
         ctx.lineTo(w * 0.22, h * 0.06);
@@ -790,9 +1096,7 @@
       defaultW: 130,
       defaultH: 200,
       draw(ctx, w, h, opts) {
-        // Top crimp seal
         ctx.strokeRect(-w * 0.32, -h * 0.44, w * 0.64, h * 0.09);
-        // Tapered tube body
         ctx.beginPath();
         ctx.moveTo(-w * 0.32, -h * 0.35);
         ctx.lineTo(-w * 0.22, h * 0.24);
@@ -801,10 +1105,8 @@
         ctx.closePath();
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Cap
         pathRoundRect(ctx, -w * 0.16, h * 0.24, w * 0.32, h * 0.19, 4);
         ctx.stroke();
-        // Sun motif on tube
         ctx.beginPath();
         ctx.arc(0, -h * 0.08, w * 0.1, 0, Math.PI * 2);
         ctx.stroke();
@@ -817,7 +1119,6 @@
       defaultW: 140,
       defaultH: 210,
       draw(ctx, w, h, opts) {
-        // Pump nozzle
         ctx.beginPath();
         ctx.moveTo(-w * 0.08, -h * 0.36);
         ctx.lineTo(w * 0.24, -h * 0.36);
@@ -825,13 +1126,10 @@
         ctx.moveTo(0, -h * 0.36);
         ctx.lineTo(0, -h * 0.22);
         ctx.stroke();
-        // Neck
         ctx.strokeRect(-w * 0.13, -h * 0.22, w * 0.26, h * 0.1);
-        // Body
         pathRoundRect(ctx, -w * 0.31, -h * 0.12, w * 0.62, h * 0.56, w * 0.12);
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Label band
         ctx.beginPath();
         ctx.moveTo(-w * 0.31, h * 0.06); ctx.lineTo(w * 0.31, h * 0.06);
         ctx.moveTo(-w * 0.31, h * 0.28); ctx.lineTo(w * 0.31, h * 0.28);
@@ -845,7 +1143,6 @@
       defaultW: 160,
       defaultH: 200,
       draw(ctx, w, h, opts) {
-        // Arch mirror
         const mw = w * 0.62, mh = h * 0.68;
         const x = -mw / 2, y = -h * 0.42;
         const r = mw / 2;
@@ -857,10 +1154,8 @@
         ctx.closePath();
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Base tray
         pathRoundRect(ctx, -w * 0.4, h * 0.26, w * 0.8, h * 0.14, h * 0.07);
         ctx.stroke();
-        // Diagonal glass reflection lines
         ctx.beginPath();
         ctx.moveTo(-w * 0.16, -h * 0.18); ctx.lineTo(w * 0.06, -h * 0.32);
         ctx.moveTo(-w * 0.12, -h * 0.08); ctx.lineTo(w * 0.14, -h * 0.24);
@@ -918,26 +1213,22 @@
       defaultW: 160,
       defaultH: 190,
       draw(ctx, w, h, opts) {
-        // Stem
         ctx.beginPath();
         ctx.moveTo(-w * 0.18, h * 0.44);
         ctx.quadraticCurveTo(-w * 0.02, 0, w * 0.2, -h * 0.38);
         ctx.stroke();
-        // Top leaf
         ctx.beginPath();
         ctx.moveTo(w * 0.08, -h * 0.16);
         ctx.quadraticCurveTo(w * 0.02, -h * 0.44, w * 0.28, -h * 0.44);
         ctx.quadraticCurveTo(w * 0.34, -h * 0.16, w * 0.08, -h * 0.16);
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Left leaf
         ctx.beginPath();
         ctx.moveTo(-w * 0.02, h * 0.02);
         ctx.quadraticCurveTo(-w * 0.38, -h * 0.04, -w * 0.36, -h * 0.26);
         ctx.quadraticCurveTo(-w * 0.08, -h * 0.24, -w * 0.02, h * 0.02);
         if (opts && opts.hasFill) ctx.fill();
         ctx.stroke();
-        // Right leaf
         ctx.beginPath();
         ctx.moveTo(-w * 0.06, h * 0.18);
         ctx.quadraticCurveTo(w * 0.28, h * 0.16, w * 0.32, -h * 0.04);
@@ -1045,7 +1336,6 @@
           ctx.beginPath();
           ctx.arc(0, 0, r, dir > 0 ? -Math.PI * 0.36 : Math.PI * 0.64, dir > 0 ? Math.PI * 0.36 : Math.PI * 1.36, false);
           ctx.stroke();
-          // 5 paired leaves along arc
           for (let i = 0; i < 5; i++) {
             const t = -0.3 + i * 0.15;
             const a = dir > 0 ? t * Math.PI : Math.PI - t * Math.PI;
@@ -1064,7 +1354,6 @@
         };
         drawSide(1);
         drawSide(-1);
-        // Bottom cross ribbon
         ctx.beginPath();
         ctx.moveTo(-r * 0.22, r * 0.94); ctx.lineTo(r * 0.22, r * 0.82);
         ctx.moveTo(r * 0.22, r * 0.94); ctx.lineTo(-r * 0.22, r * 0.82);
@@ -1081,20 +1370,17 @@
       draw(ctx, w, h, opts) {
         const pct = opts && typeof opts.paramValue === 'number' ? opts.paramValue : 90;
         const r = Math.min(w, h) * 0.4;
-        // Faint background track
         ctx.save();
         ctx.globalAlpha *= 0.25;
         ctx.beginPath();
         ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
-        // Progress arc
         const start = -Math.PI / 2;
         const end = start + (Math.PI * 2 * pct) / 100;
         ctx.beginPath();
         ctx.arc(0, 0, r, start, end);
         ctx.stroke();
-        // Percentage label centered
         ctx.save();
         ctx.fillStyle = ctx.strokeStyle;
         ctx.font = `700 ${Math.round(r * 0.56)}px "LINESeedTH", "Prompt", sans-serif`;
@@ -1135,7 +1421,7 @@
     if (!def) return;
 
     const strokeWidth = layer.strokeWidth || 4;
-    const strokeColor = layer.strokeColor || '#2C2420';
+    const strokeColor = layer.strokeColor || '#2E78B0';
     const lineStyle = layer.lineStyle || 'solid';
     const hasFill = Boolean(layer.fillColor && layer.fillOpacity > 0);
     const haloWidth = layer.haloWidth || 0;
@@ -1155,7 +1441,6 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Optional soft fill pass first
     if (hasFill) {
       ctx.save();
       ctx.globalAlpha = (layer.opacity ?? 1) * (layer.fillOpacity ?? 0.2);
@@ -1166,7 +1451,6 @@
       ctx.restore();
     }
 
-    // Optional readability halo / outline behind stroke (amazing over photos!)
     if (haloWidth > 0) {
       ctx.save();
       ctx.strokeStyle = haloColor;
@@ -1176,14 +1460,12 @@
       ctx.restore();
     }
 
-    // Main vector stroke
     ctx.save();
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = strokeWidth;
     applyDash();
     def.draw(ctx, w, h, opts);
 
-    // Optional subtle hand-drawn double-sketch pass
     if (layer.sketchDouble) {
       ctx.globalAlpha *= 0.42;
       ctx.lineWidth = Math.max(1.2, strokeWidth * 0.58);
@@ -1204,14 +1486,14 @@
     const def = SHAPE_MAP[shapeId];
     if (!def) return c;
     const aspect = def.defaultW / def.defaultH;
-    let dw = size * 0.76;
-    let dh = size * 0.76;
+    let dw = size * 0.74;
+    let dh = size * 0.74;
     if (aspect > 1) dh = dw / Math.min(aspect, 2.8);
     else dw = dh * Math.max(aspect, 0.45);
     ctx.translate(size / 2, size / 2);
     renderShapeToCanvas(ctx, shapeId, dw, dh, {
-      strokeColor: color || '#F5EFE6',
-      strokeWidth: 2,
+      strokeColor: def.defaultColor || color || '#2E78B0',
+      strokeWidth: 2.2,
       lineStyle: 'solid',
       opacity: 1,
       paramValue: def.supportsParam ? def.supportsParam.defaultValue : undefined
