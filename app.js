@@ -52,6 +52,8 @@
 
   // ==================== STATE ====================
   const state = {
+    view: 'home', // 'home' | 'studio'
+    pendingOpenStudioAfterUpload: false,
     slides: [],
     activeSlideIndex: 0,
     selectedId: null,
@@ -1447,6 +1449,10 @@
         slide.photo.offY = 0;
         syncPhotoAndBgUI();
         render();
+        if (state.pendingOpenStudioAfterUpload) {
+          state.pendingOpenStudioAfterUpload = false;
+          showView('studio');
+        }
         showToast('ใส่รูปโต๊ะสกินแคร์เรียบร้อย!');
       };
       img.src = ev.target.result;
@@ -1761,6 +1767,119 @@
     render();
   }
 
+  // ==================== HOME PAGE VIEW & LIVE PREVIEWS ====================
+  function activateLeftTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+  }
+
+  function showView(viewName, skipHash) {
+    state.view = viewName === 'studio' ? 'studio' : 'home';
+    document.body.classList.toggle('view-home', state.view === 'home');
+    document.body.classList.toggle('view-studio', state.view === 'studio');
+
+    if (!skipHash) {
+      const targetHash = state.view === 'studio' ? '#studio' : '#home';
+      if (window.location.hash !== targetHash) {
+        try {
+          window.history.pushState(null, '', targetHash);
+        } catch (_) {
+          window.location.hash = targetHash;
+        }
+      }
+    }
+
+    if (state.view === 'studio') {
+      requestAnimationFrame(() => {
+        updateCanvasDisplaySize();
+        render();
+      });
+    } else {
+      $('btnHomeContinue').style.display = 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      renderHomeLivePreviews();
+    }
+  }
+
+  function renderPresetMiniCanvas(canvasEl, presetId) {
+    if (!canvasEl) return;
+    const p = PRESETS.find((x) => x.id === presetId);
+    if (!p) return;
+    const cctx = canvasEl.getContext('2d');
+    const mockSlide = createSlideFromPreset(presetId, 1);
+    cctx.save();
+    cctx.scale(canvasEl.width / CANVAS_W, canvasEl.height / CANVAS_H);
+    renderSlideToContext(cctx, mockSlide, true);
+    cctx.restore();
+  }
+
+  function renderHomeLivePreviews() {
+    renderPresetMiniCanvas($('heroCardLeft'), 'review-duo-cards');
+    renderPresetMiniCanvas($('heroCardCenter'), 'cover-fav-2026');
+    renderPresetMiniCanvas($('heroCardRight'), 'outro-follow-cta');
+
+    document.querySelectorAll('[data-home-preset-canvas]').forEach((c) => {
+      renderPresetMiniCanvas(c, c.dataset.homePresetCanvas);
+    });
+  }
+
+  function openStudioWithPreset(presetId) {
+    const existingIdx = state.slides.findIndex((s) => s.activePresetId === presetId);
+    if (existingIdx >= 0) {
+      switchSlide(existingIdx);
+    } else {
+      applyPreset(presetId);
+    }
+    showView('studio');
+  }
+
+  function buildHomeGallery() {
+    const grid = $('homeTemplateGrid');
+    grid.innerHTML = '';
+    PRESETS.forEach((p) => {
+      const card = document.createElement('div');
+      card.className = 'tpl-card';
+      card.innerHTML = `
+        <div class="tpl-thumb-wrap">
+          <canvas width="324" height="405" data-home-preset-canvas="${p.id}"></canvas>
+          <div class="tpl-hover-pill">ใช้เทมเพลตนี้ →</div>
+        </div>
+        <div class="tpl-body">
+          <div class="tpl-name">${p.icon} ${p.name}</div>
+          <div class="tpl-desc">${p.desc}</div>
+        </div>
+      `;
+      card.addEventListener('click', () => openStudioWithPreset(p.id));
+      grid.appendChild(card);
+    });
+
+    const featuredShapes = [
+      'doodle-coil', 'doodle-spiral', 'doodle-burst-rays', 'doodle-crayon-star',
+      'doodle-bow', 'doodle-eyes', 'doodle-pointer-hand', 'doodle-heart-fill',
+      'arrow-curve-right', 'arrow-loopy', 'circle-oval', 'icon-dropper',
+      'icon-droplets', 'icon-sun', 'icon-moon', 'icon-stars'
+    ];
+    const sGrid = $('homeStickerGrid');
+    sGrid.innerHTML = '';
+    featuredShapes.forEach((id) => {
+      const def = Shapes.MAP[id];
+      if (!def) return;
+      const item = document.createElement('div');
+      item.className = 'home-sticker-item';
+      item.title = `เปิดสตูดิโอและวาง "${def.name}"`;
+      item.appendChild(Shapes.renderShapeThumbnail(id, 58, '#2E78B0'));
+      const lbl = document.createElement('span');
+      lbl.textContent = def.name;
+      item.appendChild(lbl);
+      item.addEventListener('click', () => {
+        showView('studio');
+        activateLeftTab('shapes');
+        addShapeLayer(id);
+      });
+      sGrid.appendChild(item);
+    });
+  }
+
   // ==================== MODAL INLINE TEXT EDIT ====================
   function openTextModal(layer) {
     $('modalTextInput').value = layer.text || '';
@@ -1900,14 +2019,39 @@
 
   // ==================== EVENT BINDINGS ====================
   function bindEvents() {
+    // Home navigation & CTAs
+    $('btnHomeOpenStudioTop').addEventListener('click', () => showView('studio'));
+    $('btnHomeContinue').addEventListener('click', () => showView('studio'));
+    $('btnHomeStartStudio').addEventListener('click', () => showView('studio'));
+    $('btnHomeStartBottom').addEventListener('click', () => showView('studio'));
+    $('btnHomeUploadStart').addEventListener('click', () => {
+      state.pendingOpenStudioAfterUpload = true;
+      $('photoFileInput').click();
+    });
+    $('btnHomeOpenBlank').addEventListener('click', () => {
+      applyPreset('blank-clean');
+      showView('studio');
+    });
+    $('btnHomeOpenShapes').addEventListener('click', () => {
+      showView('studio');
+      activateLeftTab('shapes');
+    });
+    document.querySelectorAll('[data-open-preset]').forEach((el) => {
+      el.addEventListener('click', () => openStudioWithPreset(el.dataset.openPreset));
+    });
+
+    $('btnBackHome').addEventListener('click', () => showView('home'));
+    $('brandLogoHome').addEventListener('click', () => showView('home'));
+    $('brandTextHome').addEventListener('click', () => showView('home'));
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#studio') showView('studio', true);
+      else if (window.location.hash === '#home' || window.location.hash === '') showView('home', true);
+    });
+
     // Tabs
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-        btn.classList.add('active');
-        $(`tab-${btn.dataset.tab}`).classList.add('active');
-      });
+      btn.addEventListener('click', () => activateLeftTab(btn.dataset.tab));
     });
 
     // Topbar
@@ -2257,8 +2401,9 @@
       else if (e.key === 'Escape') closeTextModal(false);
     });
 
-    // Keyboard shortcuts
+    // Keyboard shortcuts (active only in Studio view)
     window.addEventListener('keydown', (e) => {
+      if (state.view !== 'studio') return;
       const tag = document.activeElement && document.activeElement.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -2292,6 +2437,7 @@
     populateFontSelects();
     renderPaletteGrid();
     renderShapeLibrary();
+    buildHomeGallery();
 
     renderSwatches('penSwatches', (hex) => { state.penColor = hex; $('penColor').value = hex; });
     renderSwatches('textColorSwatches', (hex) => {
@@ -2360,11 +2506,22 @@
       switchSlide(0);
     }
 
+    if (window.location.hash === '#studio') {
+      showView('studio', true);
+    } else {
+      showView('home', true);
+      if (restored) $('btnHomeContinue').style.display = 'inline-flex';
+    }
+
     updateCanvasDisplaySize();
 
     if (document.fonts) {
-      document.fonts.ready.then(render);
-      document.fonts.addEventListener('loadingdone', render);
+      const redrawAll = () => {
+        render();
+        renderHomeLivePreviews();
+      };
+      document.fonts.ready.then(redrawAll);
+      document.fonts.addEventListener('loadingdone', redrawAll);
     }
   }
 
