@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skincare Desk Review Studio — 1080×1350 IG Post &amp; Line-Art Editor</title>
+
+  <!-- Curated Thai & Editorial Google Fonts (graceful offline fallback to local LINESeedTH) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;500;700&family=Caveat:wght@500;700&family=Charm:wght@400;700&family=Chonburi&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,600&family=DM+Serif+Display:ital@0;1&family=Dancing+Script:wght@600;700&family=IBM+Plex+Sans+Thai:wght@300;500;700&family=Itim&family=K2D:wght@400;600;700&family=Kanit:wght@300;500;700&family=Mali:wght@400;600;700&family=Mitr:wght@300;500;700&family=Montserrat:wght@400;600;700&family=Niramit:wght@400;600;700&family=Noto+Sans+Thai:wght@300;500;700&family=Pattaya&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Prompt:ital,wght@0,300;0,500;0,700;1,500&family=Sarabun:wght@300;500;700&family=Sriracha&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">✿</div>
+      <div class="brand-title">Skincare Desk Studio</div>
+      <span class="badge-size">1080 × 1350 · IG 4:5</span>
+    </div>
+
+    <div class="top-center">
+      <div class="tool-group">
+        <button id="btnModeSelect" class="btn-ghost active" title="โหมดเลือก/ย้าย (V)">🖐️ เลือก/ย้าย</button>
+        <button id="btnModeDraw" class="btn-ghost" title="วาดลายเส้นด้วยเมาส์ (P)">✏️ วาดลายเส้นเอง</button>
+      </div>
+      <div class="tool-group">
+        <button id="btnUndo" class="btn-ghost" title="ย้อนกลับ (Ctrl+Z)" disabled>↩️</button>
+        <button id="btnRedo" class="btn-ghost" title="ทำซ้ำ (Ctrl+Y)" disabled>↪️</button>
+      </div>
+      <div class="tool-group">
+        <button id="btnGuides" class="btn-ghost active" title="แสดงเส้นขอบ IG 1:1 และเส้นกึ่งกลาง">📐 ไกด์ IG</button>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="btnQuickUpload" class="btn-accent-soft">📷 อัปโหลดรูปโต๊ะ</button>
+      <button id="btnSaveJson" title="บันทึกโปรเจกต์เป็นไฟล์ JSON">💾 บันทึก</button>
+      <button id="btnLoadJson" title="เปิดโปรเจกต์จากไฟล์ JSON">📂 โหลด</button>
+      <button id="btnExportJpg" title="ส่งออกเป็นไฟล์ JPG 1080×1350">JPG</button>
+      <button id="btnExportPng" class="btn-primary">⬇️ Export PNG 1080×1350</button>
+    </div>
+  </header>
+
+  <!-- Hidden File Inputs -->
+  <input id="photoFileInput" type="file" accept="image/*" hidden />
+  <input id="fontFileInput" type="file" accept=".ttf,.otf,.woff,.woff2" multiple hidden />
+  <input id="jsonFileInput" type="file" accept=".json,application/json" hidden />
+
+  <!-- ==================== LEFT SIDEBAR ==================== -->
+  <aside class="sidebar left">
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="presets">
+        <span class="tab-ico">✨</span>เทมเพลต
+      </button>
+      <button class="tab-btn" data-tab="shapes">
+        <span class="tab-ico">〰️</span>ลายเส้น
+      </button>
+      <button class="tab-btn" data-tab="text">
+        <span class="tab-ico">Aa</span>ฟอนต์/คำ
+      </button>
+      <button class="tab-btn" data-tab="photo">
+        <span class="tab-ico">🖼️</span>รูป/พื้น
+      </button>
+    </nav>
+
+    <!-- TAB 1: PRESETS & PALETTES -->
+    <section id="tab-presets" class="tab-panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>เทมเพลตโต๊ะสกินแคร์ (1 คลิก)</span>
+          <span style="font-size:10.5px;color:var(--muted)">คงรูปเดิมไว้</span>
+        </div>
+        <div id="presetList" class="preset-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">เปลี่ยนโทนสีลายเส้น &amp; ตัวอักษรทั้งหน้า</div>
+        <div class="card-sub">สลับสีหมึกขาว (เหมาะบนรูปโต๊ะจริง) หรือโทนน้ำตาล/เสจ/ชมพูตุ่นในคลิกเดียว</div>
+        <div id="paletteGrid" class="palette-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LINE-ART LIBRARY & FREEHAND -->
+    <section id="tab-shapes" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>✏️ วาดลายเส้นเอง (Freehand Pen)</span>
+          <button id="btnTogglePenCard" class="btn-sm btn-accent-soft">เริ่มวาด</button>
+        </div>
+        <div class="card-sub">วาดลูกศร วงกลม หรือขีดเส้นใต้เองบนรูปได้เลย เส้นจะถูกปรับให้นุ่มนวลและย้าย/แก้สีทีหลังได้</div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">สีปากกา</label>
+            <div class="field-row">
+              <input id="penColor" type="color" value="#FFFFFF" />
+              <div class="swatches" id="penSwatches"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">ความหนา <span id="penWidthVal" class="val">4px</span></label>
+            <input id="penWidth" type="range" min="1.5" max="14" step="0.5" value="4" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>คลังของตกแต่งลายเส้น (46 แบบ)</span>
+          <span style="font-size:10.5px;color:var(--muted)">คลิกเพื่อวาง</span>
+        </div>
+        <div id="shapeCatPills" class="cat-pills"></div>
+        <div id="shapeGrid" class="shape-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TYPOGRAPHY & CUSTOM FONTS -->
+    <section id="tab-text" class="tab-panel">
+      <div class="card">
+        <div class="card-title">เพิ่มข้อความรีวิว</div>
+        <div class="field-grid-2">
+          <button id="btnAddHeadline" class="btn-accent-soft">+ หัวข้อใหญ่</button>
+          <button id="btnAddNote">+ โน้ตลายมือ</button>
+          <button id="btnAddGlassCard">+ การ์ดกระจกฝ้า</button>
+          <button id="btnAddPillTag">+ ป้ายแคปซูล</button>
+          <button id="btnAddHighlight" class="btn-block" style="grid-column:1 / -1">+ ข้อความขีดไฮไลต์</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">อัปโหลด / เพิ่มฟอนต์เองได้หมดเลย</div>
+        <div class="card-sub">รองรับไฟล์ฟอนต์ .ttf / .otf / .woff2 จากเครื่อง หรือพิมพ์ชื่อฟอนต์ที่ติดตั้งใน Windows</div>
+        <button id="btnUploadFont" class="btn-primary btn-block">📤 อัปโหลดไฟล์ฟอนต์ (.ttf / .otf)</button>
+        <div class="field">
+          <label class="lbl">หรือพิมพ์ชื่อฟอนต์ที่มีในเครื่อง</label>
+          <div class="field-row">
+            <input id="systemFontInput" type="text" placeholder="เช่น FC Minimal, Cloud, Sukhumvit" />
+            <button id="btnAddSystemFont" class="btn-sm">เพิ่ม</button>
+          </div>
+        </div>
+        <div id="customFontPills" class="font-pills"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">เปลี่ยนฟอนต์ทั้งหน้า (1 คลิก)</div>
+        <div class="field">
+          <label class="lbl">เลือกฟอนต์ที่ต้องการใช้</label>
+          <select id="globalFontSelect"></select>
+        </div>
+        <div class="field-grid-2">
+          <button id="btnApplyFontHeadline" class="btn-sm">ใช้กับหัวข้อทั้งหมด</button>
+          <button id="btnApplyFontBody" class="btn-sm">ใช้กับโน้ตทั้งหมด</button>
+        </div>
+        <button id="btnApplyFontAll" class="btn-accent-soft btn-sm btn-block">ใช้ฟอนต์นี้กับทุกข้อความในหน้า</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: PHOTO & BACKDROP -->
+    <section id="tab-photo" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>รูปโต๊ะสกินแคร์ (Background Photo)</span>
+          <button id="btnRemovePhoto" class="btn-sm btn-danger-soft" style="display:none">ลบรูป</button>
+        </div>
+        <div id="photoDropzone" class="dropzone">
+          <div style="font-size:22px">📷</div>
+          <div style="font-weight:700">คลิกเลือกรูป หรือลากรูปมาวาง</div>
+          <div style="font-size:11px;color:var(--muted)">รองรับ JPG / PNG / WebP (ปรับครอป 4:5 อัตโนมัติ)</div>
+        </div>
+
+        <div id="photoControls" style="display:none;flex-direction:column;gap:8px">
+          <div class="field-grid-2">
+            <button id="btnFitCover" class="btn-sm seg-btn active">เต็มกรอบ 4:5</button>
+            <button id="btnFitContain" class="btn-sm seg-btn">พอดีทั้งรูป</button>
+          </div>
+          <div class="field">
+            <label class="lbl">ซูมรูป <span id="bgZoomVal" class="val">100%</span></label>
+            <input id="bgZoom" type="range" min="50" max="260" value="100" />
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label class="lbl">เลื่อนซ้าย-ขวา <span id="bgOffXVal" class="val">0</span></label>
+              <input id="bgOffX" type="range" min="-540" max="540" value="0" />
+            </div>
+            <div class="field">
+              <label class="lbl">เลื่อนขึ้น-ลง <span id="bgOffYVal" class="val">0</span></label>
+              <input id="bgOffY" type="range" min="-675" max="675" value="0" />
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label class="lbl">ความสว่าง <span id="bgBrightVal" class="val">100%</span></label>
+              <input id="bgBright" type="range" min="60" max="140" value="100" />
+            </div>
+            <div class="field">
+              <label class="lbl">คอนทราสต์ <span id="bgContrastVal" class="val">100%</span></label>
+              <input id="bgContrast" type="range" min="65" max="140" value="100" />
+            </div>
+          </div>
+          <div class="field-grid-2">
+            <div class="field">
+              <label class="lbl">โทนอุ่น <span id="bgWarmthVal" class="val">0</span></label>
+              <input id="bgWarmth" type="range" min="-30" max="40" value="0" />
+            </div>
+            <div class="field">
+              <label class="lbl">ความสดสี <span id="bgSatVal" class="val">100%</span></label>
+              <input id="bgSat" type="range" min="50" max="150" value="100" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">นุ่มละมุน / Matte Fade <span id="bgFadeVal" class="val">0%</span></label>
+            <input id="bgFade" type="range" min="0" max="40" value="0" />
+          </div>
+          <button id="btnResetPhoto" class="btn-sm btn-block">รีเซ็ตค่าปรับแต่งรูป</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">เงาไล่ระดับช่วยให้อ่านง่าย (Scrim)</div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">ไล่สีด้านบน <span id="scrimTopVal" class="val">24%</span></label>
+            <input id="scrimTop" type="range" min="0" max="75" value="24" />
+          </div>
+          <div class="field">
+            <label class="lbl">ไล่สีด้านล่าง <span id="scrimBotVal" class="val">24%</span></label>
+            <input id="scrimBot" type="range" min="0" max="75" value="24" />
+          </div>
+        </div>
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">โทนเงาไล่ระดับ</label>
+            <select id="scrimTone">
+              <option value="dark">น้ำตาลเข้มละมุน (สำหรับฟอนต์ขาว)</option>
+              <option value="light">ขาวครีมนวล (สำหรับฟอนต์เข้ม)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">เกรนฟิล์ม <span id="grainVal" class="val">6%</span></label>
+            <input id="bgGrain" type="range" min="0" max="25" value="6" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">สีพื้นหลังกระดาษ / โต๊ะ (เมื่อยังไม่ใส่รูป)</div>
+        <div id="backdropGrid" class="backdrop-grid"></div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ==================== CENTER STAGE ==================== -->
+  <main class="stage" id="stageContainer">
+    <div id="drawBanner" class="stage-banner">
+      <span>✏️ โหมดวาดลายเส้นเอง — ลากเมาส์วาดบนรูปได้เลย</span>
+      <button id="btnExitDraw" class="btn-sm" style="background:#1C1612;color:#F6F1EA;border:none">เสร็จสิ้น (Esc)</button>
+    </div>
+
+    <div class="canvas-frame" id="canvasFrame">
+      <canvas id="studioCanvas" width="1080" height="1350"></canvas>
+    </div>
+
+    <div class="stage-statusbar">
+      <div id="statusLeft">ดับเบิลคลิกข้อความเพื่อแก้ · ลากมุมเพื่อย่อ/ขยาย · Del ลบ · Ctrl+D คัดลอก</div>
+      <div class="zoom-controls">
+        <span id="zoomLabel">Fit</span>
+        <button id="btnZoomFit" class="btn-ghost btn-sm">Fit</button>
+        <button id="btnZoom50" class="btn-ghost btn-sm">50%</button>
+        <button id="btnZoom75" class="btn-ghost btn-sm">75%</button>
+        <button id="btnZoom100" class="btn-ghost btn-sm">100%</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== RIGHT SIDEBAR ==================== -->
+  <aside class="sidebar right">
+    <!-- INSPECTOR PANEL -->
+    <div class="card" id="inspectorCard">
+      <div class="card-title">
+        <span id="inspectorTitle">ปรับแต่งองค์ประกอบ</span>
+        <div id="inspectorQuickActions" style="display:none;gap:4px">
+          <button id="btnCenterX" class="ico-btn" title="จัดกึ่งกลางแนวนอน">↔️</button>
+          <button id="btnDupLayer" class="ico-btn" title="คัดลอก (Ctrl+D)">📋</button>
+          <button id="btnDelLayer" class="ico-btn" title="ลบ (Del)">🗑️</button>
+        </div>
+      </div>
+
+      <div id="emptyInspector" class="empty-inspector">
+        คลิกเลือกข้อความหรือลายเส้นบนภาพ<br />เพื่อเปลี่ยนฟอนต์ สี ขนาด ความหนาเส้น หรือหมุนองศา<br /><br />
+        <span style="color:var(--accent)">💡 เคล็ดลับ:</span> ลากรูปโต๊ะสกินแคร์มาวางบนภาพได้เลย!
+      </div>
+
+      <!-- TEXT INSPECTOR -->
+      <div id="textInspector" style="display:none;flex-direction:column;gap:9px">
+        <div class="field">
+          <label class="lbl">ข้อความ (ขึ้นบรรทัดใหม่ได้)</label>
+          <textarea id="inpTextContent"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="lbl">
+            <span>ฟอนต์ (เปลี่ยนได้อิสระ)</span>
+            <button id="btnInlineUploadFont" class="btn-ghost btn-sm" style="padding:1px 6px;color:var(--accent)">+ อัปโหลดฟอนต์</button>
+          </label>
+          <select id="inpFontFamily"></select>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">ขนาด <span id="inpFontSizeVal" class="val">44</span></label>
+            <input id="inpFontSize" type="range" min="16" max="160" value="44" />
+          </div>
+          <div class="field">
+            <label class="lbl">น้ำหนักฟอนต์</label>
+            <select id="inpFontWeight">
+              <option value="300">บาง (300)</option>
+              <option value="400">ปกติ (400)</option>
+              <option value="500">กลาง (500)</option>
+              <option value="600">กึ่งหนา (600)</option>
+              <option value="700">หนา (700)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">จัดแนว</label>
+            <div class="seg-btns">
+              <button class="seg-btn" data-align="left">ซ้าย</button>
+              <button class="seg-btn" data-align="center">กลาง</button>
+              <button class="seg-btn" data-align="right">ขวา</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">สไตล์ &amp; หน้าที่</label>
+            <div class="field-row">
+              <button id="btnToggleItalic" class="btn-sm" style="flex:1"><i>เอียง</i></button>
+              <select id="inpTextRole" style="flex:1.4;padding:5px">
+                <option value="headline">หัวข้อ</option>
+                <option value="body">โน้ต/รีวิว</option>
+                <option value="tag">แท็ก</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">ระยะตัวอักษร <span id="inpLetterSpVal" class="val">0</span></label>
+            <input id="inpLetterSp" type="range" min="-2" max="18" step="0.5" value="0" />
+          </div>
+          <div class="field">
+            <label class="lbl">ระยะบรรทัด <span id="inpLineHVal" class="val">1.3</span></label>
+            <input id="inpLineH" type="range" min="0.9" max="2.2" step="0.05" value="1.32" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">สีตัวอักษร</label>
+          <div class="field-row">
+            <input id="inpTextColor" type="color" value="#FFFFFF" />
+            <div class="swatches" id="textColorSwatches"></div>
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">พื้นหลังข้อความ</label>
+            <select id="inpTextBgStyle">
+              <option value="none">ไม่มีพื้นหลัง</option>
+              <option value="glass">การ์ดกระจกฝ้า (Glass)</option>
+              <option value="pill">ป้ายแคปซูล (Pill)</option>
+              <option value="box">กล่องมินิมอล</option>
+              <option value="outline">กรอบเส้นบาง</option>
+              <option value="highlighter">ปากกาไฮไลต์</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl">สีพื้นหลัง &amp; ความทึบ</label>
+            <div class="field-row">
+              <input id="inpTextBgColor" type="color" value="#FFFFFF" />
+              <input id="inpTextBgOpacity" type="range" min="10" max="100" value="86" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">ขอบตัวอักษร <span id="inpTextStrokeVal" class="val">0</span></label>
+            <div class="field-row">
+              <input id="inpTextStrokeColor" type="color" value="#2C231E" />
+              <input id="inpTextStrokeW" type="range" min="0" max="10" step="0.5" value="0" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="lbl">เงานุ่ม <span id="inpTextShadowVal" class="val">0</span></label>
+            <input id="inpTextShadow" type="range" min="0" max="28" value="0" />
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">หมุนองศา <span id="inpTextRotVal" class="val">0°</span></label>
+            <input id="inpTextRot" type="range" min="-180" max="180" value="0" />
+          </div>
+          <div class="field">
+            <label class="lbl">ความโปร่งใส <span id="inpTextOpVal" class="val">100%</span></label>
+            <input id="inpTextOp" type="range" min="10" max="100" value="100" />
+          </div>
+        </div>
+      </div>
+
+      <!-- SHAPE / FREEHAND INSPECTOR -->
+      <div id="shapeInspector" style="display:none;flex-direction:column;gap:9px">
+        <div class="field">
+          <label class="lbl">สีลายเส้น</label>
+          <div class="field-row">
+            <input id="inpStrokeColor" type="color" value="#FFFFFF" />
+            <div class="swatches" id="shapeColorSwatches"></div>
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">ความหนาเส้น <span id="inpStrokeWVal" class="val">4px</span></label>
+            <input id="inpStrokeW" type="range" min="1" max="16" step="0.5" value="4" />
+          </div>
+          <div class="field">
+            <label class="lbl">รูปแบบเส้น</label>
+            <select id="inpLineStyle">
+              <option value="solid">เส้นทึบ</option>
+              <option value="dashed">เส้นประ</option>
+              <option value="dotted">เส้นจุดไข่ปลา</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="shapeParamRow" class="field" style="display:none">
+          <label class="lbl"><span id="shapeParamLabel">ค่าพิเศษ</span> <span id="shapeParamVal" class="val">5</span></label>
+          <input id="inpShapeParam" type="range" min="0" max="5" step="1" value="5" />
+        </div>
+
+        <label class="toggle-row" id="sketchDoubleRow">
+          <span>ลายเส้นขีดซ้ำสไตล์ปากกาวาดมือ</span>
+          <input id="inpSketchDouble" type="checkbox" />
+        </label>
+
+        <div class="field">
+          <label class="lbl">ขอบกันกลืนกับรูป (Halo) <span id="inpHaloWVal" class="val">0px</span></label>
+          <div class="field-row">
+            <input id="inpHaloColor" type="color" value="#2C231E" />
+            <input id="inpHaloW" type="range" min="0" max="8" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <div class="field" id="shapeFillRow">
+          <label class="lbl">สีเติมด้านใน (Fill) <span id="inpFillOpVal" class="val">0%</span></label>
+          <div class="field-row">
+            <input id="inpFillColor" type="color" value="#FFFFFF" />
+            <input id="inpFillOp" type="range" min="0" max="85" value="0" />
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">กว้าง <span id="inpShapeWVal" class="val">200</span></label>
+            <input id="inpShapeW" type="range" min="36" max="1060" value="200" />
+          </div>
+          <div class="field">
+            <label class="lbl">สูง <span id="inpShapeHVal" class="val">140</span></label>
+            <input id="inpShapeH" type="range" min="20" max="1320" value="140" />
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field">
+            <label class="lbl">หมุนองศา <span id="inpShapeRotVal" class="val">0°</span></label>
+            <input id="inpShapeRot" type="range" min="-180" max="180" value="0" />
+          </div>
+          <div class="field">
+            <label class="lbl">ความโปร่งใส <span id="inpShapeOpVal" class="val">100%</span></label>
+            <input id="inpShapeOp" type="range" min="10" max="100" value="100" />
+          </div>
+        </div>
+
+        <div class="field-grid-2">
+          <button id="btnFlipX" class="btn-sm">↔️ กลับซ้าย-ขวา</button>
+          <button id="btnFlipY" class="btn-sm">↕️ กลับบน-ล่าง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LAYERS PANEL -->
+    <div class="card" style="flex:1">
+      <div class="card-title">
+        <span>เลเยอร์ทั้งหมด (<span id="layerCount">0</span>)</span>
+        <button id="btnClearLayers" class="btn-ghost btn-sm" style="color:var(--danger)">ล้างทั้งหมด</button>
+      </div>
+      <div id="layerList" class="layer-list"></div>
+    </div>
+  </aside>
+
+  <!-- INLINE QUICK TEXT EDIT MODAL -->
+  <div id="textModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="card-title">แก้ไขข้อความรีวิว</div>
+      <textarea id="modalTextInput" rows="4" placeholder="พิมพ์ข้อความที่นี่..."></textarea>
+      <div class="field-row" style="justify-content:flex-end">
+        <button id="btnModalCancel">ยกเลิก</button>
+        <button id="btnModalSave" class="btn-primary">บันทึก (Ctrl+Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Plain scripts so opening index.html directly via file:// works 100% -->
+  <script src="shapes.js"></script>
+  <script src="presets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
